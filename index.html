@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low-FODMAP Recipe Finder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Low-FODMAP Recipe Finder</h1>
+  <p class="sub">Vegetarian &amp; vegan · egg-free · metric</p>
+</header>
+
+<main>
+  <section class="filters" aria-label="Filters">
+    <div class="row">
+      <label class="field grow">
+        <span>Search recipes</span>
+        <input id="q" type="search" placeholder="e.g. curry, tacos, Thai…" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="row two">
+      <div class="field picker" data-kind="inc">
+        <span>Must include ingredients</span>
+        <input type="text" placeholder="Type an ingredient…" autocomplete="off" aria-label="Add ingredient to include">
+        <ul class="suggest" hidden></ul>
+        <div class="chips"></div>
+        <div class="match" role="radiogroup" aria-label="Ingredient match">
+          <label><input type="radio" name="match" value="all" checked> all of these</label>
+          <label><input type="radio" name="match" value="any"> any of these</label>
+        </div>
+      </div>
+      <div class="field picker" data-kind="exc">
+        <span>Exclude ingredients</span>
+        <input type="text" placeholder="Things you don't like…" autocomplete="off" aria-label="Add ingredient to exclude">
+        <ul class="suggest" hidden></ul>
+        <div class="chips"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field grow">
+        <span>FODMAP phase</span>
+        <div class="seg" role="radiogroup" aria-label="FODMAP phase">
+          <label><input type="radio" name="phase" value="elim" checked><b>Elimination</b></label>
+          <label><input type="radio" name="phase" value="custom"><b>Personalised</b></label>
+          <label><input type="radio" name="phase" value="all"><b>Everything</b></label>
+        </div>
+        <div id="tolerate" class="tolerate" hidden>
+          <small>Show recipes that only contain FODMAP groups you tolerate:</small>
+          <div id="tolGroups"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row three">
+      <label class="field"><span>Meal</span><select id="meal"><option value="">Any</option></select></label>
+      <label class="field"><span>Cuisine</span><select id="cuisine"><option value="">Any</option></select></label>
+      <label class="field check"><input id="vegan" type="checkbox"> Vegan only</label>
+    </div>
+  </section>
+
+  <div class="bar">
+    <span id="count"></span>
+    <button id="clear" class="link">Clear filters</button>
+  </div>
+
+  <section id="grid" class="grid" aria-live="polite"></section>
+</main>
+
+<dialog id="dlg">
+  <article>
+    <button class="close" aria-label="Close">×</button>
+    <h2 id="dName"></h2>
+    <p class="meta" id="dMeta"></p>
+    <div id="dBadges" class="badges"></div>
+    <div class="serves">
+      <span>Serves</span>
+      <div class="seg small" id="dServes"></div>
+      <button id="dShare" class="link">Copy link to this recipe</button>
+    </div>
+    <h3>Ingredients</h3>
+    <ul id="dIng" class="ing"></ul>
+    <h3>Method</h3>
+    <ol id="dSteps" class="steps"></ol>
+    <p id="dTip" class="tip"></p>
+    <details id="dNotesWrap">
+      <summary>FODMAP notes for this recipe</summary>
+      <ul id="dNotes" class="notes"></ul>
+    </details>
+  </article>
+</dialog>
+
+<footer>
+  <p>Portion limits are approximate, based on published low-FODMAP guidance. Check the Monash University FODMAP app for current figures. FODMAPs from different foods add up within a meal, so watch for several "at the limit" ingredients together. This site is a guide, not medical advice, so work with a dietitian if you can.</p>
+</footer>
+
+<script src="fodmap.js"></script>
+<script src="recipes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
