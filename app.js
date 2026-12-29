@@ -41,7 +41,8 @@ RECIPES.forEach(r => r.names.forEach(n => { if (!STAPLES.has(n)) ingCount.set(n,
 const ALL_ING = [...ingCount.keys()].sort();
 
 // ── State, kept in the URL hash so links are shareable ──
-const state = { q: "", inc: [], exc: [], match: "all", phase: "elim", tol: [], meal: "", cuisine: "", vegan: false, r: "" };
+const state = { q: "", inc: [], exc: [], match: "all", phase: "elim", tol: [], meal: "", cuisine: "", vegan: false, r: "", view: "grid" };
+const MEALS = ["Breakfast", "Lunch", "Dinner", "Snack", "Dessert"];
 
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
@@ -55,6 +56,7 @@ function readHash() {
   state.cuisine = p.get("cuisine") || "";
   state.vegan = p.get("vegan") === "1";
   state.r = p.get("r") || "";
+  state.view = p.get("view") === "board" ? "board" : "grid";
 }
 function writeHash() {
   const p = new URLSearchParams();
@@ -67,6 +69,7 @@ function writeHash() {
   if (state.meal) p.set("meal", state.meal);
   if (state.cuisine) p.set("cuisine", state.cuisine);
   if (state.vegan) p.set("vegan", "1");
+  if (state.view !== "grid") p.set("view", state.view);
   if (state.r) p.set("r", state.r);
   const h = p.toString();
   history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
@@ -109,18 +112,34 @@ function badges(r) {
     : `<span class="badge ok">Elimination-safe</span>`;
   return h;
 }
+function card(r, showMeal = true) {
+  const hits = state.inc.filter(n => r.names.has(n));
+  return `<button class="card" data-id="${r.id}">
+    <h3>${esc(r.name)}</h3>
+    <p class="meta">${esc(r.cuisine)}${showMeal ? " · " + esc(r.meal) : ""} · ${r.time} min</p>
+    <div class="badges">${badges(r)}</div>
+    ${hits.length ? `<div class="hits">✓ ${hits.map(esc).join(", ")}</div>` : ""}
+  </button>`;
+}
 function render() {
   const list = filtered();
+  const grid = $("#grid");
   $("#count").textContent = `${list.length} of ${RECIPES.length} recipes`;
-  $("#grid").innerHTML = list.length ? list.map(r => {
-    const hits = state.inc.filter(n => r.names.has(n));
-    return `<button class="card" data-id="${r.id}">
-      <h3>${esc(r.name)}</h3>
-      <p class="meta">${esc(r.cuisine)} · ${esc(r.meal)} · ${r.time} min</p>
-      <div class="badges">${badges(r)}</div>
-      ${hits.length ? `<div class="hits">✓ ${hits.map(esc).join(", ")}</div>` : ""}
-    </button>`;
-  }).join("") : `<p class="empty">No recipes match. Try removing a filter.</p>`;
+  if (!list.length) {
+    grid.className = "grid";
+    grid.innerHTML = `<p class="empty">No recipes match. Try removing a filter.</p>`;
+  } else if (state.view === "board") {
+    grid.className = "board";
+    const cols = state.meal ? [state.meal] : MEALS;
+    grid.innerHTML = cols.map(m => {
+      const items = list.filter(r => r.meal === m);
+      return `<div class="col"><h2>${m}<span>${items.length}</span></h2>
+        ${items.length ? items.map(r => card(r, false)).join("") : `<p class="none">Nothing matches</p>`}</div>`;
+    }).join("");
+  } else {
+    grid.className = "grid";
+    grid.innerHTML = list.map(r => card(r)).join("");
+  }
   writeHash();
 }
 
@@ -256,12 +275,13 @@ function syncControls() {
   document.querySelector(`input[name=phase][value=${state.phase}]`).checked = true;
   $("#tolerate").hidden = state.phase !== "custom";
   document.querySelectorAll("#tolGroups input").forEach(c => (c.checked = state.tol.includes(c.value)));
+  document.querySelector(`input[name=view][value=${state.view}]`).checked = true;
   $("#meal").value = state.meal; $("#cuisine").value = state.cuisine; $("#vegan").checked = state.vegan;
   drawChips();
 }
 function init() {
-  const meals = ["Breakfast", "Lunch", "Dinner", "Snack", "Dessert"].filter(m => RECIPES.some(r => r.meal === m));
-  $("#meal").innerHTML += meals.map(m => `<option>${m}</option>`).join("");
+  $("#meal").innerHTML += MEALS.filter(m => RECIPES.some(r => r.meal === m)).map(m => `<option>${m}</option>`).join("");
+  document.querySelectorAll("input[name=view]").forEach(r => r.addEventListener("change", e => { state.view = e.target.value; render(); }));
   $("#cuisine").innerHTML += [...new Set(RECIPES.map(r => r.cuisine))].sort().map(c => `<option>${esc(c)}</option>`).join("");
   $("#tolGroups").innerHTML = GROUPS.map(g => `<label><input type="checkbox" value="${g}"> ${g}</label>`).join("");
 

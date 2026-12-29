@@ -64,7 +64,13 @@
 
   <div class="bar">
     <span id="count"></span>
-    <button id="clear" class="link">Clear filters</button>
+    <div class="bar-right">
+      <div class="seg small" role="radiogroup" aria-label="View">
+        <label><input type="radio" name="view" value="grid" checked><b>Grid</b></label>
+        <label><input type="radio" name="view" value="board"><b>Board</b></label>
+      </div>
+      <button id="clear" class="link">Clear filters</button>
+    </div>
   </div>
 
   <section id="grid" class="grid" aria-live="polite"></section>
